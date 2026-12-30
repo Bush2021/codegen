@@ -45,6 +45,7 @@ const auto kWideMultiplicable = std::map<QString, QString>{
 	{"maxGifSize", "0.6"},
 	{"maxStickerSize", "0.6"},
 	{"maxVideoMessageSize", "0.75"},
+	{"playingVideoMessageSize", "0.75"},
 	{"maxAnimatedEmojiSize", "0.6"},
 	{"maxWallPaperWidth", "1.0"},
 	{"maxWallPaperHeight", "1.0"},
