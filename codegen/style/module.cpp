@@ -6,6 +6,8 @@
 //
 #include "codegen/style/module.h"
 
+#include <algorithm>
+
 namespace codegen {
 namespace style {
 namespace structure {
@@ -21,6 +23,15 @@ Module::Module(const QString &fullpath) : fullpath_(fullpath) {
 }
 
 void Module::addIncluded(std::shared_ptr<const Module> value) {
+	const auto add = [&](const Module *module) {
+		if (std::find(begin(searched_), end(searched_), module) == end(searched_)) {
+			searched_.push_back(module);
+		}
+	};
+	add(value.get());
+	for (const auto module : value->searched_) {
+		add(module);
+	}
 	included_.push_back(std::move(value));
 }
 
@@ -34,11 +45,12 @@ bool Module::addStruct(const Struct &value) {
 }
 
 const Struct *Module::findStruct(const FullName &name) const {
-	if (auto result = findStructInModule(name, *this)) {
+	const auto key = fullNameKey(name);
+	if (auto result = findStructByKey(key, *this)) {
 		return result;
 	}
-	for (const auto &module : included_) {
-		if (auto result = module->findStruct(name)) {
+	for (const auto module : searched_) {
+		if (auto result = findStructByKey(key, *module)) {
 			return result;
 		}
 	}
@@ -55,12 +67,13 @@ bool Module::addVariable(const Variable &value) {
 }
 
 const Variable *Module::findVariable(const FullName &name, bool *outFromThisModule) const {
-	if (auto result = findVariableInModule(name, *this)) {
+	const auto key = fullNameKey(name);
+	if (auto result = findVariableByKey(key, *this)) {
 		if (outFromThisModule) *outFromThisModule = true;
 		return result;
 	}
-	for (const auto &module : included_) {
-		if (auto result = module->findVariable(name)) {
+	for (const auto module : searched_) {
+		if (auto result = findVariableByKey(key, *module)) {
 			if (outFromThisModule) *outFromThisModule = false;
 			return result;
 		}
@@ -69,7 +82,11 @@ const Variable *Module::findVariable(const FullName &name, bool *outFromThisModu
 }
 
 const Struct *Module::findStructInModule(const FullName &name, const Module &module) {
-	auto index = module.structsByName_.value(fullNameKey(name), -1);
+	return findStructByKey(fullNameKey(name), module);
+}
+
+const Struct *Module::findStructByKey(const QString &key, const Module &module) {
+	auto index = module.structsByName_.value(key, -1);
 	if (index < 0) {
 		return nullptr;
 	}
@@ -77,7 +94,11 @@ const Struct *Module::findStructInModule(const FullName &name, const Module &mod
 }
 
 const Variable *Module::findVariableInModule(const FullName &name, const Module &module) {
-	auto index = module.variablesByName_.value(fullNameKey(name), -1);
+	return findVariableByKey(fullNameKey(name), module);
+}
+
+const Variable *Module::findVariableByKey(const QString &key, const Module &module) {
+	auto index = module.variablesByName_.value(key, -1);
 	if (index < 0) {
 		return nullptr;
 	}

@@ -8,7 +8,7 @@
 
 #include <QtCore/QString>
 #include <QtCore/QList>
-#include <QtCore/QMap>
+#include <QtCore/QHash>
 #include <vector>
 #include "codegen/style/structure_types.h"
 
@@ -87,12 +87,19 @@ public:
 	static const Variable *findVariableInModule(const FullName &name, const Module &module);
 
 private:
+	static const Struct *findStructByKey(const QString &key, const Module &module);
+	static const Variable *findVariableByKey(const QString &key, const Module &module);
+
 	QString fullpath_;
 	std::vector<std::shared_ptr<const Module>> included_;
+
+	// Every module that is included, directly or not, once and in the order of search.
+	std::vector<const Module*> searched_;
+
 	QList<Struct> structs_;
 	QList<Variable> variables_;
-	QMap<QString, int> structsByName_;
-	QMap<QString, int> variablesByName_;
+	QHash<QString, int> structsByName_;
+	QHash<QString, int> variablesByName_;
 
 };
 
