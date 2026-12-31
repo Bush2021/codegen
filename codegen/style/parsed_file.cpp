@@ -227,7 +227,9 @@ std::shared_ptr<const structure::Module> ParsedFile::readIncluded() {
 	if (auto usingFile = assertNextToken(BasicType::String)) {
 		if (assertNextToken(BasicType::Semicolon)) {
 			const auto includedName = tokenValue(usingFile);
-			const auto i = includeCache_.find(includedName);
+			const auto options = includedOptions(includedName);
+			const auto includedPath = findInputFile(options, 0);
+			const auto i = includeCache_.find(includedPath);
 			if (i != includeCache_.end()) {
 				return i->second;
 			}
@@ -235,7 +237,7 @@ std::shared_ptr<const structure::Module> ParsedFile::readIncluded() {
 			includeStack.push_back(filePath_);
 			ParsedFile included(
 				includeCache_,
-				includedOptions(includedName),
+				options,
 				0,
 				includeStack);
 			if (!included.read()) {
@@ -243,7 +245,7 @@ std::shared_ptr<const structure::Module> ParsedFile::readIncluded() {
 				return nullptr;
 			}
 			return includeCache_.emplace(
-				includedName,
+				includedPath,
 				included.getResult()
 			).first->second;
 		}

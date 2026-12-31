@@ -108,7 +108,7 @@ private:
 	// Compose context-dependent full name.
 	structure::FullName composeFullName(const QString &name);
 
-	std::map<QString, std::shared_ptr<const structure::Module>> includeCache_;
+	std::map<QString, std::shared_ptr<const structure::Module>> &includeCache_;
 
 	QString filePath_;
 	common::BasicTokenizedFile file_;
